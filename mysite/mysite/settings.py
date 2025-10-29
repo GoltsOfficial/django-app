@@ -31,10 +31,11 @@ SECRET_KEY = getenv(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = getenv('DJANGO_DEBUG', "1")
+DEBUG = getenv('DJANGO_DEBUG', "1") == "1"
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
+    "localhost",
     "0.0.0.0",
 ] + os.getenv('DJANGO_ALLOWED_HOSTS', "").split(',')
 
