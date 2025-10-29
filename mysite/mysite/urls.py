@@ -18,10 +18,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 from django.contrib.sitemaps.views import sitemap
+from django.views.generic import RedirectView
 
 from .sitemaps import sitemaps
 
 urlpatterns = [
+    path('', RedirectView.as_view(url='/shop/')),
     path('admin/', admin.site.urls),
     path('shop/', include('shopapp.urls')),
     path('myauth/', include('myauth.urls')),
@@ -36,14 +38,26 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
+    # Режим разработки - статика через Django
     urlpatterns.extend(
         static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     )
-
     urlpatterns.extend(
         static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     )
-
     urlpatterns.append(
         path('__debug__/', include('debug_toolbar.urls')),
     )
+else:
+    # Режим продакшена - статика тоже через Django
+    from django.views.static import serve
+    from django.urls import re_path
+
+    urlpatterns.extend([
+        re_path(r'^media/(?P<path>.*)$', serve, {
+            'document_root': settings.MEDIA_ROOT,
+        }),
+        re_path(r'^static/(?P<path>.*)$', serve, {
+            'document_root': settings.STATIC_ROOT,
+        }),
+    ])
